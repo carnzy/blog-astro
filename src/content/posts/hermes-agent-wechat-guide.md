@@ -17,7 +17,7 @@ lang: zh-CN
 - **OpenClaw** 像一个勤奋的实习生，交给它的活儿它照做；
 - **Hermes** 像一个会做笔记的实习生，干完活还会把「怎么干」写成手册，下次直接翻手册。
 
-这篇文章记录的是：**在一台普通 Windows 电脑上，把它从零装好、接进个人微信、再配一个每天早上推天气和新闻的定时任务。** 全程踩坑无数，但每一个坑我都记下了解法——希望你能少走弯路。
+这篇文章记录的是：**在一台普通 Windows 电脑上，把它从零装好、接进个人微信、再配一个每天早上推天气和新闻的定时任务。** 过程中遇到不少问题，但每一个我都记下了解法——希望你能少走弯路。
 
 ---
 
@@ -49,7 +49,7 @@ npm install --global hermes-agent
 
 看起来一句话的事，实际上从这里开始，剧情就走向了「侦探片」😅。
 
-### 2.2 坑一：uv 下载超时
+### 2.2 关键点一：uv 下载超时
 
 安装脚本 `postinstall.js` 会下载一个叫 **uv** 的 Python 工具（用来拉隔离的 Python 3.14 运行时）。它固定从 GitHub Releases 下载，而我的网络访问 GitHub 直连不通——脚本等到 120 秒超时，安装失败回滚。
 
@@ -84,7 +84,7 @@ sha256sum uv.zip
 
 > **技术原理**：这是典型的「预置缓存绕过网络依赖」。很多安装脚本都会先检查本地缓存/标记文件，命中就跳过下载。读懂脚本的检查逻辑，就能提前把依赖放好。
 
-### 2.3 坑二：104MB 源码拉取僵死
+### 2.3 关键点二：104MB 源码拉取僵死
 
 Hermes 本体源码 104MB，同样要从 GitHub 拉。我给 git 配了 URL 重写走代理：
 
@@ -109,13 +109,13 @@ git -C <stage目录> checkout --detach caafe5389ae585ef77387a962aee05b1bcf17029
 # 3. 把 stage 目录转为正式的 runtime/hermes-agent，写 marker 文件
 ```
 
-**这里还有个反直觉的坑**：`hermes-npm setup` 命令有个 `isReady()` 检查，要求 `venv/Scripts/hermes.exe` 存在才算就绪，否则它会**无视我写的 marker，重新拉一遍源码**。解法是绕过 setup，直接调用包内的 `scripts/postinstall.js`——它读 marker 时会走 `keepCurrentCheckout` 分支，认账现有源码。
+**这里还有个反直觉的点**：`hermes-npm setup` 命令有个 `isReady()` 检查，要求 `venv/Scripts/hermes.exe` 存在才算就绪，否则它会**无视我写的 marker，重新拉一遍源码**。解法是绕过 setup，直接调用包内的 `scripts/postinstall.js`——它读 marker 时会走 `keepCurrentCheckout` 分支，认账现有源码。
 
 ```bash
 node scripts/postinstall.js   # 在包目录下运行，认 marker，跳过 fetch
 ```
 
-### 2.4 坑三：Python 依赖下载超时
+### 2.4 关键点三：Python 依赖下载超时
 
 接下来是创建隔离 Python 3.14 环境 + 同步 243 个依赖。大部分包顺利下载，但 `prompt-toolkit` 卡在 `files.pythonhosted.org` 反复超时（每次 5 次重试 × 120 秒）。
 
@@ -140,7 +140,7 @@ uv sync --frozen --extra all --no-dev
 
 但第一次对话还是报错：`Gateway inaccessible: service_manager_unavailable`。
 
-### 3.1 坑四：schtasks 被沙箱拦截
+### 3.1 关键点四：schtasks 被沙箱拦截
 
 追进源码发现：Hermes v0.23 的**所有 CLI 会话都走 gateway**（一个后台守护进程），而 gateway 启动前会先用 `schtasks.exe /Query` 探测 Windows 计划任务——这一步被我所用工作台（WorkBuddy）的安全策略拦截了。
 
@@ -153,7 +153,7 @@ hermes chat -q "..." -Q # 另一个终端对话
 
 网关起来后，CLI 发现已有 owner，就不会再碰 schtasks。
 
-### 3.2 模型名的坑
+### 3.2 模型名的易错点
 
 DeepSeek 只接受 `deepseek-flash` / `deepseek-v4-pro` 这两个名字，写别的直接 HTTP 400（错误信息会贴心地列出可用名）。配置持久化：
 
@@ -181,7 +181,7 @@ Hermes 内置两个微信平台插件：`weixin`（个人微信 iLink bot）和 
 
 所以个人微信方案的正确用法是「随身私人问答」；想要群值班，得走企业微信（WeCom）那条路。
 
-### 4.2 坑五：setup 向导又被 schtasks 拦了
+### 4.2 关键点五：setup 向导又被 schtasks 拦了
 
 `hermes gateway setup` 向导在列平台前也要探测服务，再次触发 schtasks 拦截。
 
@@ -200,7 +200,7 @@ creds = asyncio.run(qr_login(home, timeout_seconds=480))
 
 > **技术原理**：向导（UI 层）往往比核心函数（API 层）携带更多「副作用」（权限检查、服务探测等）。当 UI 层被环境限制卡住时，直接调用底层 API 是干净的绕行方式。
 
-### 4.3 坑六：open 策略需要显式授权
+### 4.3 关键点六：open 策略需要显式授权
 
 配好账号 ID 后启动网关，它拒绝启动：
 
@@ -225,7 +225,7 @@ hermes config set WEIXIN_ALLOW_ALL_USERS true
 
 微信发一条消息过去，13.2 秒后收到回复——双向打通。
 
-### 4.4 坑七：主动推送找不到 token
+### 4.4 关键点七：主动推送找不到 token
 
 想进一步做「主动推送」（定时发消息），`hermes send` 又报错 `Weixin token missing`。
 
@@ -257,7 +257,7 @@ def push(msg):
     subprocess.run([HERMES_CMD, "send", "--to", WX_TARGET, "--quiet", msg])
 ```
 
-这里又踩了一个 Windows 特有的坑：**Python 子进程里找不到 `hermes` 命令**（PATH 和 shell 环境不同），必须用 `.cmd` 启动器的绝对路径 + `shell=True`。
+这里又遇到一个 Windows 特有的问题：**Python 子进程里找不到 `hermes` 命令**（PATH 和 shell 环境不同），必须用 `.cmd` 启动器的绝对路径 + `shell=True`。
 
 数据源也试了两个：60 秒读世界 API 返回 error 1027（挂了），换成知乎热榜才稳定。
 
@@ -295,7 +295,7 @@ Hermes 会创建名为 `Hermes_Gateway` 的计划任务：登录后延迟 30 秒
 
 ## 七、复盘：这一路教会我的事
 
-| 坑 | 根因 | 通用解法 |
+| 易错点 | 根因 | 通用解法 |
 |---|---|---|
 | uv 下载超时 | 依赖固定指向 GitHub | 读懂脚本缓存逻辑，预置文件绕过 |
 | 源码拉取僵死 | 网络 + git checkout 卡壳 | 验证数据完整性后手动接管收尾 |
@@ -308,10 +308,10 @@ Hermes 会创建名为 `Hermes_Gateway` 的计划任务：登录后延迟 30 秒
 
 **贯穿全程的方法论**：
 
-1. **读源码是最快的排障手段**。这些坑的错误信息大多是「结果」而非「原因」，只有回到源码才能看到真正的判断逻辑。
+1. **读源码是最快的排障手段**。这些问题的错误信息大多是「结果」而非「原因」，只有回到源码才能看到真正的判断逻辑。
 2. **UI 层卡住时找底层 API**。向导、CLI 命令往往附带额外检查，直接调核心函数能干净绕行。
 3. **完整性验证再接管**。数据下载了一半不知道能不能用？先看 SHA、看 pack 索引——验证了再动手，比盲目重试高效得多。
-4. **每个坑都值得记录**。这篇博客本身就是最好的证明：当时的绝望和最终的解法，隔着的只是「再读一遍源码」的耐心。
+4. **每个问题都值得记录**。这篇博客本身就是最好的证明：当时的绝望和最终的解法，隔着的只是「再读一遍源码」的耐心。
 
 ---
 
@@ -319,6 +319,6 @@ Hermes 会创建名为 `Hermes_Gateway` 的计划任务：登录后延迟 30 秒
 
 现在，这只「信使」在我的机器上稳定运行：微信私信随时能聊，每天早上 7:30 准时推送天气和新闻。它记着我们的对话，会攒技能，像一个真正住在电脑里的数字助手。
 
-如果你也想养一只，希望这篇踩坑实录能让你少熬几个夜。技术路上没有白走的弯路——每一个坑，最后都变成了文章里的一行经验。
+如果你也想养一只，希望这篇实战记录能让你少熬几个夜。技术路上没有白走的弯路——每一个问题，最后都变成了文章里的一行经验。
 
 *（本文是个人实践记录，涉及的工具均为开源项目，具体行为以官方最新文档为准。）*
