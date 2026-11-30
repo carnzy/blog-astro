@@ -1,5 +1,4 @@
 # Cloudflare Pages redirects - all traffic goes through index.html (SPA)
 # This file is used by Cloudflare Pages for URL redirects
-
-# 旧『踩坑笔记』标题改名，旧链接 301 到新地址
-/posts/手工打包安卓APK踩坑笔记/  /posts/手工打包安卓APK全流程/  301
+# 旧标题改名 301
+/posts/%E6%89%8B%E5%B7%A5%E6%89%93%E5%8C%85%E5%AE%89%E5%8D%93apk%E8%B8%A9%E5%9D%91%E7%AC%94%E8%AE%B0/  /posts/%E6%89%8B%E5%B7%A5%E6%89%93%E5%8C%85%E5%AE%89%E5%8D%93apk%E5%85%A8%E6%B5%81%E7%A8%8B/  301
