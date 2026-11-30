@@ -1,7 +1,7 @@
 ---
 title: 在 Windows 上养一只会自己进化的 AI 信使（Hermes Agent）— 从安装到接入微信
 published: 2026-11-24
-description: 把 Nous Research 的开源自进化智能体 Hermes Agent 装到原生 Windows 上，绕过网络封锁、跨过沙箱限制，最终接入个人微信并配上每日早报推送。一篇从零到一的完整踩坑实录。
+description: 把 Nous Research 的开源自进化智能体 Hermes Agent 装到原生 Windows 上，绕过网络封锁、跨过沙箱限制，最终接入个人微信并配上每日早报推送。一篇从零到一的完整实战记录。
 tags: ["Hermes Agent", "AI", "微信机器人", "Windows", "教程"]
 category: 技术
 draft: false
