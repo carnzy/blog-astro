@@ -35,6 +35,8 @@
 
 想合作或定制？说明「要做什么 + 大概预算」，我 24 小时内回你：
 
+- 💬 **微信**：`VpYEcqT9Gw`（加我请备注「定制」）
+- ✉️ **邮箱**：[1306701826@qq.com](mailto:1306701826@qq.com)
 - 🐙 **GitHub**：[github.com/carnzy](https://github.com/carnzy)
 - 💬 **留言板**：[给我留言](/guestbook/)
 
